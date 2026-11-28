@@ -21,7 +21,7 @@ jobs:
       # roles itself.
       # The playbooks use community.general, so the collection has to be present
       # or every task using it is reported as an unresolvable module.
-      - uses: ansible/ansible-lint@b74fb6f73d234bf92672372cb1c10768e4018d16 # v26.11.0
+      - uses: ansible/ansible-lint@b5609548ec49df35aabb89b6cb71de8f398cd195 # v26.11.1
         with:
           requirements_file: requirements.yml
 
