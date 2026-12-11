@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+- name: Install the grind build dependencies
+  become: true
+  ansible.builtin.package:
+    name: "{{ grind_dev_packages[ansible_facts['os_family']] }}"
+    state: present
+
+- name: Install Wine
+  become: true
+  when: ansible_facts['architecture'] == 'x86_64'
+  ansible.builtin.package:
+    name: "{{ grind_dev_wine_packages[ansible_facts['os_family']] }}"
+    state: present
+
+# rustup lives in the home directory; see the rust role for why it is asked
+# for this way rather than taken from the facts.
+- name: Get the home directory
+  ansible.builtin.stat:
+    path: "~"
+  register: grind_dev_home
+
+- name: Clone grind
+  ansible.builtin.git:
+    repo: "{{ grind_dev_repository }}"
+    dest: "{{ grind_dev_checkout }}"
+    update: false
+
+- name: Get the installed Rust targets
+  ansible.builtin.command: "{{ grind_dev_cargo_bin }}/rustup target list --installed"
+  register: grind_dev_installed_targets
+  changed_when: false
+
+- name: Add the Rust targets of grind's shells
+  vars:
+    grind_dev_missing_targets: "{{ grind_dev_rust_targets | difference(grind_dev_installed_targets.stdout_lines) }}"
+  when: grind_dev_missing_targets | length > 0
+  ansible.builtin.command:
+    argv: "{{ [grind_dev_cargo_bin ~ '/rustup', 'target', 'add'] + grind_dev_missing_targets }}"
+  changed_when: true
+
+# Links the Windows shell against Microsoft's CRT and SDK, which it downloads
+# on first use.
+- name: Install cargo-xwin
+  community.general.cargo:
+    name: cargo-xwin
+    locked: true
+    executable: "{{ grind_dev_cargo_bin }}/cargo"
+
+# The wasm-bindgen CLI has to be the exact version of the wasm-bindgen crate
+# the module is compiled against, which is the one in the checkout's
+# Cargo.lock. A newer lock upgrades it on the next run.
+- name: Read grind's Cargo.lock
+  ansible.builtin.slurp:
+    src: "{{ grind_dev_checkout }}/Cargo.lock"
+  register: grind_dev_cargo_lock
+
+- name: Install the wasm-bindgen CLI
+  community.general.cargo:
+    name: wasm-bindgen-cli
+    version: >-
+      {{ grind_dev_cargo_lock.content | b64decode
+      | regex_search('\\nname = "wasm-bindgen"\\nversion = "([^"]+)"', '\\1')
+      | first }}
+    locked: true
+    executable: "{{ grind_dev_cargo_bin }}/cargo"
