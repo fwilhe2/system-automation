@@ -2,12 +2,35 @@
 # SPDX-License-Identifier: MIT
 
 ---
+# Debian testing and unstable drop packages for weeks at a time: a release-critical
+# bug removes one from testing until it is fixed (restic, for one, was gone for
+# months). Failing the whole play over one missing tool would leave the machine
+# without the rest of its setup, and CI red on a distribution change rather than on
+# a change here. So on those two, and only there, the list is cut down to the
+# packages apt knows about, and the rest are reported. Testing and unstable are the
+# Debian releases without a version number. Everywhere else a missing name still
+# fails, because there it is a mistake in the list.
+- name: List the packages apt knows about on Debian testing and unstable
+  ansible.builtin.command: apt-cache pkgnames
+  register: basic_apt_packages
+  changed_when: false
+  when: basic_debian_rolling
+
+- name: Report the basic packages missing from Debian testing and unstable
+  ansible.builtin.debug:
+    msg: >-
+      Not installed, because this Debian release does not currently carry them:
+      {{ basic_packages_wanted | difference(basic_apt_packages.stdout_lines) | join(', ') }}
+  when:
+    - basic_debian_rolling
+    - basic_packages_wanted | difference(basic_apt_packages.stdout_lines) | length > 0
+
 - name: Install Basic Packages
   ansible.builtin.package:
     state: present
     name: >-
-      {{ basic_packages[ansible_facts['distribution']]
-      | default(basic_packages[ansible_facts['os_family']]) }}
+      {{ basic_packages_wanted | intersect(basic_apt_packages.stdout_lines)
+      if basic_debian_rolling else basic_packages_wanted }}
 
 - name: Set vim as default editor
   community.general.alternatives:
