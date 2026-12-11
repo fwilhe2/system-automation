@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+# Not configuration: derived from basic_packages and the facts, see tasks/main.yml.
+basic_packages_wanted: >-
+  {{ basic_packages[ansible_facts['distribution']]
+  | default(basic_packages[ansible_facts['os_family']]) }}
+
+# Debian testing and unstable carry no version number, stable does.
+basic_debian_rolling: >-
+  {{ ansible_facts['distribution'] == 'Debian'
+  and ansible_facts['distribution_version'] == 'n/a' }}

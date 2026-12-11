@@ -105,6 +105,9 @@ Fedora, EL, openSUSE and Arch, on amd64 and arm64. The three mechanisms for this
   one transaction: `name: "{{ basic_packages[ansible_facts['os_family']] }}"`. Do not loop
   the package module per item, and do not add `ignore_errors` - a name that does not exist
   on a distribution is a bug in that distribution's list, and CI covers every one of them.
+  The one exception is the basic role on Debian testing and unstable, which drop packages
+  for weeks at a time: there the list is cut down to what apt knows and the rest is
+  reported (`roles/basic/tasks/main.yml`).
   Where the family is not fine-grained enough, key by `ansible_facts['distribution']` with
   the family as the `default()` (see `roles/virtualization/defaults/main.yml`).
 - Where a whole role cannot work somewhere, the `when:` guard lives on the role in the
