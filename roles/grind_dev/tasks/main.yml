@@ -62,7 +62,7 @@
     name: wasm-bindgen-cli
     version: >-
       {{ grind_dev_cargo_lock.content | b64decode
-      | regex_search('\\nname = "wasm-bindgen"\\nversion = "([^"]+)"', '\\1')
+      | regex_findall('name = "wasm-bindgen"\s+version = "([^"]+)"')
       | first }}
     locked: true
     executable: "{{ grind_dev_cargo_bin }}/cargo"
