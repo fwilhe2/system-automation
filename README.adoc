@@ -147,6 +147,7 @@ failure rather than as the default.
 | `epel` | EPEL repository on EL
 | `snapd_purge` | removal of snap
 | `basic` | basic packages
+| `locale` | system locale: English with ISO dates, Monday-first weeks, A4, metric and the euro
 | `dotfiles` | oh-my-zsh and the dotfiles repository
 | `bin` | the `fwilhe2/bin` repository
 | `directories` | directories in the home directory

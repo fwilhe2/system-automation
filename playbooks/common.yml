@@ -25,6 +25,10 @@
       become: true
       tags: [basic]
 
+    - role: locale
+      become: true
+      tags: [locale]
+
     - role: dotfiles
       tags: [dotfiles, upstream]
 

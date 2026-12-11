@@ -62,6 +62,40 @@ def assert_system_properties():
         )
 
 
+def assert_system_locale():
+    """The locale role: the variables in the system locale file, every locale
+    they name compiled, and the formats they add up to."""
+    repository = pathlib.Path(__file__).resolve().parents[2]
+    settings = yaml.safe_load(
+        (repository / "roles/locale/defaults/main.yml").read_text())["locale_settings"]
+
+    locale_file = pathlib.Path("/etc/default/locale" if shutil.which("dpkg")
+                               else "/etc/locale.conf")
+    lines = locale_file.read_text().splitlines()
+    for name, value in settings.items():
+        assert_true(f"{name}={value}" in lines,
+                    f"Expected '{name}={value}' in {locale_file}, it has: {lines}")
+
+    # locale -a spells them en_US.utf8
+    available = subprocess.run(["locale", "-a"], capture_output=True, text=True,
+                               check=True).stdout.lower().replace("-", "").split()
+    for value in set(settings.values()):
+        assert_true(value.lower().replace("-", "") in available,
+                    f"Expected {value} to be compiled, locale -a has: {available}")
+
+    # What the mix is for, asked of the C library in the environment a login gets.
+    formats = subprocess.run(
+        ["locale", "-k", "decimal_point", "first_weekday", "d_fmt", "height",
+         "measurement", "int_curr_symbol"],
+        env={"PATH": os.environ["PATH"], **settings},
+        capture_output=True, text=True, check=True).stdout.splitlines()
+    assert_equals(formats, [
+        'decimal_point="."', "first_weekday=2", 'd_fmt="%Y-%m-%d"', "height=297",
+        "measurement=1", 'int_curr_symbol="EUR "'],
+        "Expected a decimal point, Monday first, ISO dates, A4, metric and the euro.")
+    print(f"System locale: {', '.join(f'{k}={v}' for k, v in settings.items())}")
+
+
 def assert_rust_toolchain():
     """Rust comes from rustup, installed with --no-modify-path, so nothing puts
     `~/.cargo/bin` on the PATH of this process and the binaries are called

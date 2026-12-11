@@ -11,7 +11,12 @@ ENV TERM=xterm
 # escalation that works here
 ENV ANSIBLE_BECOME_METHOD=sudo
 
-RUN pacman -Sy && pacman --noconfirm -S git ansible curl unzip bash sudo \
+# The image is slimmed with NoExtract rules in pacman.conf that drop all locale
+# data but a few English locales, SUPPORTED included. An installed Arch keeps it
+# all, and the locale role cannot generate de_DE without it. glibc is
+# reinstalled to bring back what the rules dropped.
+RUN sed -i '/^NoExtract.*\(i18n\|locale\)/d' /etc/pacman.conf \
+  && pacman -Sy && pacman --noconfirm -S glibc git ansible curl unzip bash sudo \
   && mkdir -p /home/user && echo "user:x:1001:1001:user:/home/user:/bin/bash" >> /etc/passwd \
   && chown -R user /home/user \
   && echo 'user ALL=(ALL:ALL) NOPASSWD:ALL' >> /etc/sudoers
