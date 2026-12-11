@@ -8,3 +8,26 @@
     name: >-
       {{ desktop_packages[ansible_facts['distribution']]
       | default(desktop_packages[ansible_facts['os_family']]) }}
+
+# GNOME's Settings > Region > Formats stores one locale here, and gnome-session
+# then sets every format category (LC_TIME, LC_PAPER, LC_MEASUREMENT, ...) to
+# it at login, over the mix the locale role puts into the system locale file.
+# Settings has no way back to "unset" once a format is picked, so the key is
+# reset here. Unprivileged: it is the user's setting. Reading needs no D-Bus,
+# so the check is safe anywhere; the reset needs the user's session bus, which
+# a playbook started from a terminal in the GNOME session inherits. Where
+# gsettings or the schema is missing, there is no GNOME to override anything.
+- name: Get GNOME's formats locale
+  become: false
+  ansible.builtin.command: gsettings get org.gnome.system.locale region
+  register: desktop_gnome_region
+  changed_when: false
+  failed_when: false
+
+- name: Reset GNOME's formats locale to follow the system locale
+  become: false
+  ansible.builtin.command: gsettings reset org.gnome.system.locale region
+  when:
+    - desktop_gnome_region.rc == 0
+    - desktop_gnome_region.stdout != "''"
+  changed_when: true
