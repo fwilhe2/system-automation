@@ -49,6 +49,15 @@
         ansible_facts['architecture'] == 'x86_64'
         and ansible_facts['os_family'] != 'Archlinux'
 
+    # What developing grind from source takes: the GTK shells, the Windows
+    # shell under Wine and the web shell. Debian, Ubuntu and Fedora only.
+    # Needs the rust and development roles from common.yml.
+    - role: grind_dev
+      tags: [grind_dev, upstream]
+      when: >-
+        ansible_facts['os_family'] == 'Debian'
+        or ansible_facts['distribution'] == 'Fedora'
+
     # After the desktop role: installing LibreOffice and its German l10n drags
     # in dictionaries for locales this prunes away again
     - role: spellcheck

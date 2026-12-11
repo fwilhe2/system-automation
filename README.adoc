@@ -166,6 +166,7 @@ failure rather than as the default.
 | `desktop` | desktop packages
 | `libreoffice` | LibreOffice settings
 | `grind` | grind
+| `grind_dev` | building and running grind from source: GTK, Wine, web (Debian, Ubuntu, Fedora)
 | `spellcheck` | spellchecking dictionaries
 |===
 // tags-table-end

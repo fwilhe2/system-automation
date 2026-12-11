@@ -523,6 +523,40 @@ def assert_grind_installed():
             f"Expected '/usr/bin/{binary} --version' to run with exit code 0.")
 
 
+def assert_grind_dev_setup():
+    """The grind_dev role, which playbooks/desktop.yml applies on Debian, Ubuntu
+    and Fedora only."""
+    if platform.freedesktop_os_release()["ID"] not in ("debian", "ubuntu", "fedora"):
+        print("grind_dev: not applied on this distribution, skipped")
+        return
+
+    checkout = pathlib.Path.home() / "code/github.com/fwilhe2/grind"
+    lock = (checkout / "Cargo.lock").read_text()
+    wanted = re.search(r'\nname = "wasm-bindgen"\nversion = "([^"]+)"', lock).group(1)
+
+    cargo_bin = pathlib.Path.home() / ".cargo/bin"
+    version = subprocess.run([str(cargo_bin / "wasm-bindgen"), "--version"],
+                             capture_output=True, text=True).stdout
+    assert_equals(version.split(), ["wasm-bindgen", wanted],
+                  f"Expected the wasm-bindgen CLI to match Cargo.lock's {wanted}.")
+    assert_equals(
+        subprocess.run([str(cargo_bin / "cargo-xwin"), "--version"]).returncode, 0,
+        "Expected 'cargo-xwin --version' to run with exit code 0.")
+
+    targets = subprocess.run([str(cargo_bin / "rustup"), "target", "list", "--installed"],
+                             capture_output=True, text=True).stdout.split()
+    for target in ("wasm32-unknown-unknown", "x86_64-pc-windows-msvc", "aarch64-apple-darwin"):
+        assert_true(target in targets, f"Expected Rust target {target}, have: {targets}")
+
+    assert_equals(
+        subprocess.run(["pkg-config", "--exists", "gtk4", "libadwaita-1"]).returncode, 0,
+        "Expected pkg-config to find gtk4 and libadwaita-1.")
+    tools = ["clang", "lld-link", "Xvfb"] + (["wine"] if platform.machine() == "x86_64" else [])
+    for tool in tools:
+        assert_not_none(shutil.which(tool), f"Expected '{tool}' on PATH.")
+    print(f"grind_dev: wasm-bindgen {wanted}, cargo-xwin, {', '.join(tools)}")
+
+
 def assert_tor_browser_setup():
     """Tor Browser is only installed on x86_64, the one Linux architecture
     Tor Project builds it for."""

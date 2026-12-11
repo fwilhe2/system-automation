@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+# What it takes to build and run grind from source: the CLI and the TUI need
+# nothing beyond the rust role, everything below is for the other shells and
+# for the tests that skip without their tools. Debian, Ubuntu and Fedora only,
+# see the grind_dev entry in playbooks/desktop.yml.
+
+grind_dev_repository: https://github.com/fwilhe2/grind.git
+
+# Cloned once and never updated afterwards: it is a working copy, and the
+# wasm-bindgen CLI below is matched to the Cargo.lock in it.
+grind_dev_checkout: "~/code/github.com/fwilhe2/grind"
+
+# The GTK shells (GTK 4, libadwaita, pkg-config), cargo-xwin's linker and
+# llvm-windres for the Windows shell's resources, Xvfb for the GTK tests and
+# for screenshots, and jing for the schema checks, which skip without it.
+# Fedora packages no jing.
+grind_dev_packages:
+  Debian:
+    - libgtk-4-dev
+    - libadwaita-1-dev
+    - pkgconf
+    - clang
+    - lld
+    - llvm
+    - xvfb
+    - jing
+  RedHat:
+    - gtk4-devel
+    - libadwaita-devel
+    - pkgconf-pkg-config
+    - clang
+    - lld
+    - llvm
+    - xorg-x11-server-Xvfb
+
+# Runs the Windows shell, which is an x86_64 binary: installed on x86_64 only.
+grind_dev_wine_packages:
+  Debian:
+    - wine
+    - wine64
+  RedHat:
+    - wine
+
+# The web shell, the Windows shell, and the macOS shell, which cannot link here
+# but type-checks and lints.
+grind_dev_rust_targets:
+  - wasm32-unknown-unknown
+  - x86_64-pc-windows-msvc
+  - aarch64-apple-darwin
+
+# Not configuration: where rustup puts cargo and rustup, see the rust role.
+grind_dev_cargo_bin: "{{ grind_dev_home.stat.path }}/.cargo/bin"
