@@ -81,6 +81,14 @@ firefox_preferences:
     value: always
     status: default
 
+  # The languages sites are asked for, English first. Firefox derives the
+  # q-values from the order (en-US, en;q=0.8, de-DE;q=0.5, de;q=0.3), so the
+  # order is the preference and German is still accepted. `default` keeps the
+  # list editable under Settings > Language.
+  intl.accept_languages:
+    value: en-US, en, de-DE, de
+    status: default
+
   # The UI language, so the translation bar has nothing to offer.
   browser.translations.neverTranslateLanguages:
     value: de

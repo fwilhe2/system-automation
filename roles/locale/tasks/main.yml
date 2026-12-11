@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+- name: Install the locale data
+  ansible.builtin.package:
+    name: "{{ locale_packages[ansible_facts['os_family']] }}"
+    state: present
+
+# Debian and Arch compile only the locales listed in /etc/locale.gen.
+- name: Generate the locales
+  community.general.locale_gen:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ locale_settings.values() | unique }}"
+  when: ansible_facts['os_family'] in ['Debian', 'Archlinux']
+
+# One line per variable rather than a template, so that whatever else the
+# distribution keeps in the file (Ubuntu's LANGUAGE, for one) stays.
+- name: Set the system locale
+  ansible.builtin.lineinfile:
+    path: "{{ locale_file[ansible_facts['os_family']] }}"
+    regexp: "^{{ item.key }}="
+    line: "{{ item.key }}={{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop: "{{ locale_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"

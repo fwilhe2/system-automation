@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+# English, with continental-European formats. LANG sets every category, and
+# the LC_* entries replace one category each:
+#
+#   LANG            English messages, numbers with a decimal point
+#   LC_TIME         en_DK: ISO 8601 dates (2026-12-11), 24-hour clock, weeks
+#                   that start on Monday, English month and day names
+#   LC_PAPER        A4
+#   LC_MEASUREMENT  metric
+#   LC_MONETARY     the euro
+#
+# Not en_DK as LANG, which looks like the shortcut to all of this: it brings the
+# Danish krone and a decimal comma along, and with a decimal comma `printf %f
+# 1.5` is an error and `sort -n` reads 1.5 as 15. LC_NUMERIC stays English for
+# the same reason. en_US is the base because it is the one locale every machine
+# has, and ssh forwards LANG and LC_* to every server it logs into.
+#
+# A desktop can override all of this per user: GNOME's Settings > Region >
+# Formats sets every format category to the one locale picked there.
+locale_settings:
+  LANG: en_US.UTF-8
+  LC_TIME: en_DK.UTF-8
+  LC_PAPER: de_DE.UTF-8
+  LC_MEASUREMENT: de_DE.UTF-8
+  LC_MONETARY: de_DE.UTF-8
+
+# The locale data. Debian and Arch build the locales from it, below; Fedora and
+# EL ship them compiled, one language pack per language, and openSUSE ships all
+# of them in one package.
+locale_packages:
+  Debian: [locales]
+  RedHat: [glibc-langpack-en, glibc-langpack-de]
+  Suse: [glibc-locale]
+  Archlinux: [glibc]
+
+# Where the system-wide locale is read from: pam_env reads Debian's at login,
+# systemd reads /etc/locale.conf everywhere else.
+locale_file:
+  Debian: /etc/default/locale
+  RedHat: /etc/locale.conf
+  Suse: /etc/locale.conf
+  Archlinux: /etc/locale.conf
