@@ -13,10 +13,10 @@ temurin:
     x64: https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz
     aarch64: https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz
 node:
-  version: 24.23.0
-  x64: 87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a
-  arm64: bf65da170e4379961830989f2ae8e56cc537797ff836568da955ea66a267a7fd
+  version: 24.24.0
+  x64: dde10a3a9dc4b3a942ecd0aef322dd9ed3ad869eebe7988cfba8101efd6ea937
+  arm64: b6f6681e3560e4d61ffbcd6686e25640624276f4b6b28015647bbeee0fb9a5a8
 go:
-  version: go1.27.4
-  amd64: 7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
-  arm64: 3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92
+  version: go1.27.5
+  amd64: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
+  arm64: 6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
