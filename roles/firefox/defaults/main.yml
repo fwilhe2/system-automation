@@ -60,6 +60,21 @@ firefox_extensions:
   "MinYT@example.org":
     url: "https://addons.mozilla.org/firefox/downloads/latest/youtube-suite-search-fixer/latest.xpi"
 
+# uBlock Origin's "My filters", handed to it through the 3rdparty policy as
+# managed storage (toOverwrite.filters in uBO's managed_storage.json). uBO
+# replaces its user filters with this list whenever it starts, so filters added
+# by hand in the dashboard do not survive a restart - add them here instead.
+# An empty list leaves the user filters alone.
+firefox_ublock_filters:
+  - "! Reddit desktop login wall"
+  - "www.reddit.com###desktop-dynamic-upsell-dialog"
+  - "www.reddit.com##rpl-modal-card"
+  - ""
+  - "! Restore scrolling"
+  - "www.reddit.com##+js(remove-class, rpl-scroll-lock, body, stay)"
+  - "www.reddit.com##+js(remove-class, scroll-is-blocked, body, stay)"
+  - "www.reddit.com##body, html:style(overflow: auto !important;)"
+
 # Preferences set via enterprise policy. A bare value is locked (about:config
 # shows it greyed out); the mapping form takes an explicit `status`, where
 # `default` seeds the value but leaves the toggle usable - anything with a

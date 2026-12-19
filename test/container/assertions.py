@@ -299,6 +299,12 @@ def assert_policies_match_defaults(policies, defaults, display_name):
                       addon.get("private_browsing", True),
                       f"Wrong private browsing setting generated for '{addon_id}'.")
 
+    filters = defaults["firefox_ublock_filters"]
+    generated = (policies.get("3rdparty", {}).get("Extensions", {}).get(
+        "uBlock0@raymondhill.net", {}).get("toOverwrite", {}).get("filters"))
+    assert_equals(generated, filters or None,
+                  f"Wrong uBlock Origin filters generated for {display_name}.")
+
 
 def assert_addon_ids_match_their_xpi():
     """The policy names the add-on it installs by ID, and Firefox rejects the
@@ -323,6 +329,16 @@ def assert_addon_ids_match_their_xpi():
             f"The add-on behind '{settings['install_url']}' calls itself "
             f"'{gecko.get('id')}', so Firefox refuses to install it as "
             f"'{addon_id}'. Check the slug in the URL against the ID.")
+
+        # The filters reach uBlock Origin as managed storage, and it ignores
+        # keys it does not know without a word. The Firefox build ships its
+        # schema without naming it in the manifest, so it is read by name.
+        if addon_id == "uBlock0@raymondhill.net":
+            schema = json.loads(read_from_archive(xpi, "managed_storage.json"))
+            assert_true(
+                "filters" in schema["properties"]["toOverwrite"]["properties"],
+                "uBlock Origin no longer accepts 'toOverwrite.filters' as "
+                "managed storage, so firefox_ublock_filters has no effect.")
         xpi.unlink()
         print(f"{addon_id}: served by {settings['install_url']}")
 

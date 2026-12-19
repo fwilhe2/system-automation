@@ -5,6 +5,18 @@
 {% for key, value in firefox_policies.items() %}
     {{ key | to_json }}: {{ value | to_json }},
 {% endfor %}
+{% if firefox_ublock_filters %}
+{# Managed storage for uBlock Origin; see firefox_ublock_filters. #}
+    "3rdparty": {
+      "Extensions": {
+        "uBlock0@raymondhill.net": {
+          "toOverwrite": {
+            "filters": {{ firefox_ublock_filters | to_json }}
+          }
+        }
+      }
+    },
+{% endif %}
     "ExtensionSettings": {
 {% for addon_id, addon in firefox_extensions.items() %}
 {# Add-ons are off in private windows unless this is set, and the desktop #}
