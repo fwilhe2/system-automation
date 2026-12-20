@@ -36,7 +36,11 @@ grind_dev_packages:
     - llvm
     - xorg-x11-server-Xvfb
 
-# Runs the Windows shell, which is an x86_64 binary: installed on x86_64 only.
+# Runs the Windows shell, built for the host's architecture: Wine is not an
+# emulator, so an arm64 host runs the aarch64-pc-windows-msvc build under arm64
+# Wine. Installed on x86_64, and on arm64 for Debian and Ubuntu only: Fedora
+# builds no Wine for aarch64. arm64 Wine also needs a 4K-page kernel, which
+# the Raspberry Pi 5 and Asahi kernels are not.
 grind_dev_wine_packages:
   Debian:
     - wine
@@ -44,11 +48,13 @@ grind_dev_wine_packages:
   RedHat:
     - wine
 
-# The web shell, the Windows shell, and the macOS shell, which cannot link here
-# but type-checks and lints.
+# The web shell, the Windows shell for both architectures (cargo-xwin links
+# either from either host), and the macOS shell, which cannot link here but
+# type-checks and lints.
 grind_dev_rust_targets:
   - wasm32-unknown-unknown
   - x86_64-pc-windows-msvc
+  - aarch64-pc-windows-msvc
   - aarch64-apple-darwin
 
 # Not configuration: where rustup puts cargo and rustup, see the rust role.

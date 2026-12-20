@@ -595,13 +595,16 @@ def assert_grind_dev_setup():
 
     targets = subprocess.run([str(cargo_bin / "rustup"), "target", "list", "--installed"],
                              capture_output=True, text=True).stdout.split()
-    for target in ("wasm32-unknown-unknown", "x86_64-pc-windows-msvc", "aarch64-apple-darwin"):
+    for target in ("wasm32-unknown-unknown", "x86_64-pc-windows-msvc",
+                   "aarch64-pc-windows-msvc", "aarch64-apple-darwin"):
         assert_true(target in targets, f"Expected Rust target {target}, have: {targets}")
 
     assert_equals(
         subprocess.run(["pkg-config", "--exists", "gtk4", "libadwaita-1"]).returncode, 0,
         "Expected pkg-config to find gtk4 and libadwaita-1.")
-    tools = ["clang", "lld-link", "Xvfb"] + (["wine"] if platform.machine() == "x86_64" else [])
+    # Fedora builds no Wine for aarch64
+    with_wine = platform.machine() == "x86_64" or platform.freedesktop_os_release()["ID"] != "fedora"
+    tools = ["clang", "lld-link", "Xvfb"] + (["wine"] if with_wine else [])
     for tool in tools:
         assert_not_none(shutil.which(tool), f"Expected '{tool}' on PATH.")
     print(f"grind_dev: wasm-bindgen {wanted}, cargo-xwin, {', '.join(tools)}")
