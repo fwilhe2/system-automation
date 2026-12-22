@@ -572,6 +572,19 @@ def assert_grind_installed():
             subprocess.run([f"/usr/bin/{binary}", "--version"]).returncode, 0,
             f"Expected '/usr/bin/{binary} --version' to run with exit code 0.")
 
+    # The settings the role writes, as grind itself reads them back
+    repository = pathlib.Path(__file__).resolve().parents[2]
+    defaults = yaml.safe_load((repository / "roles/grind/defaults/main.yml").read_text())
+    report = json.loads(subprocess.run(
+        ["/usr/bin/grind", "--format", "json", "settings"],
+        capture_output=True, text=True, check=True).stdout)
+    in_file = {setting["key"]: setting["value"] for setting in report["settings"]
+               if setting["source"] == report["file"]}
+    for key, value in defaults["grind_settings"].items():
+        wanted = value if isinstance(value, list) else [value]
+        assert_equals(in_file.get(key), wanted, f"Expected grind setting '{key}' in the file.")
+    print(f"grind: settings {in_file}")
+
 
 def assert_grind_dev_setup():
     """The grind_dev role, which playbooks/desktop.yml applies on Debian, Ubuntu

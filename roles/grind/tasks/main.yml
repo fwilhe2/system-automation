@@ -38,6 +38,7 @@
 # when the installed suite is not the current release.
 - name: Install grind
   when: ("grind " ~ grind_version[1:] ~ " ") not in grind_installed.stdout | default('')
+  become: true
   vars:
     grind_download_dir: "/tmp/grind-{{ grind_version }}"
     grind_packages: >-
@@ -89,3 +90,30 @@
         name: "{{ grind_packages }}"
         state: latest # noqa package-latest
         disable_gpg_check: true
+
+# Without become: the settings belong to the user, in
+# ~/.config/grind/settings.kdl. They go through grind rather than a template
+# because the applications' Preferences write to the same file: grind changes
+# one value and keeps everything else in it, comments included.
+- name: Get the current grind settings
+  ansible.builtin.command: /usr/bin/grind --format json settings
+  register: grind_current_settings
+  changed_when: false
+  # 4 is a setting that cannot be read, which setting it below can mend
+  failed_when: grind_current_settings.rc not in [0, 4]
+
+# Only a value that comes from the file counts as set. One that merely matches
+# the default or this shell's locale can be another in a desktop session.
+- name: Change the grind settings that differ
+  vars:
+    grind_settings_report: "{{ grind_current_settings.stdout | from_json }}"
+    grind_settings_in_file: >-
+      {{ grind_settings_report.settings
+      | selectattr('source', 'equalto', grind_settings_report.file)
+      | items2dict(key_name='key', value_name='value') }}
+    grind_setting_values: "{{ [item.value] | flatten }}"
+  when: grind_settings_in_file[item.key] | default(none) != grind_setting_values
+  ansible.builtin.command:
+    argv: "{{ ['/usr/bin/grind', 'settings', 'set', item.key] + grind_setting_values }}"
+  changed_when: true
+  loop: "{{ grind_settings | dict2items }}"

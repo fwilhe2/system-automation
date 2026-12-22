@@ -43,7 +43,6 @@
 
     # grind publishes .deb and .rpm packages for amd64 only, and none for Arch
     - role: grind
-      become: true
       tags: [grind, upstream]
       when: >-
         ansible_facts['architecture'] == 'x86_64'

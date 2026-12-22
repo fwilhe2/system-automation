@@ -166,7 +166,7 @@ failure rather than as the default.
 | `rpm_fusion` | RPM Fusion on Fedora
 | `desktop` | desktop packages
 | `libreoffice` | LibreOffice settings
-| `grind` | grind
+| `grind` | grind and its settings
 | `grind_dev` | building and running grind from source: GTK, Wine, web (Debian, Ubuntu, Fedora)
 | `spellcheck` | spellchecking dictionaries
 |===

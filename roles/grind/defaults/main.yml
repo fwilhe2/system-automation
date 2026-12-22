@@ -11,3 +11,22 @@ grind_assets:
   Debian: '_amd64\.deb$'
   RedHat: '\.(x86_64|noarch)\.rpm$'
   Suse: '\.(x86_64|noarch)\.rpm$'
+
+# What goes into ~/.config/grind/settings.kdl, by the keys `grind settings`
+# lists. Settings not named here are left as they are; these are put back on
+# every run. on and off need their quotes, or YAML makes booleans of them, and
+# grammar.ignore takes a list.
+#
+#   locale            new documents spell numbers the German way, as in the
+#                     libreoffice role, although LANG is English
+#   document-form     one XML file, which version control can diff. Also grind's
+#                     default, and the counterpart of LibreOffice's .fods
+#   view.fit-on-open  columns wide enough for their content, on screen only:
+#                     the file keeps its own widths
+#
+# Spelling stays on grind's default, auto, which accepts a word that any of its
+# dictionaries knows, German and English among them.
+grind_settings:
+  locale: de-DE
+  document-form: flat
+  view.fit-on-open: "on"
