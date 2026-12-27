@@ -25,6 +25,7 @@ basic_packages:
     - python3-lxml
     - rdiff-backup
     - restic
+    - ripgrep
     - rsync
     - silversearcher-ag
     - tealdeer
@@ -44,6 +45,7 @@ basic_packages:
     - python3-lxml
     - rdiff-backup
     - restic
+    - ripgrep
     - rsync
     - the_silver_searcher
     - tldr
@@ -63,6 +65,7 @@ basic_packages:
     - python3-lxml
     - rdiff-backup
     - restic
+    - ripgrep
     - rsync
     - tldr
     - unzip
@@ -81,6 +84,7 @@ basic_packages:
     - mc
     - python3-lxml
     - rdiff-backup
+    - ripgrep
     - tar
     - unzip
     - vim
@@ -96,6 +100,7 @@ basic_packages:
     - jq
     - make
     - mc
+    - ripgrep
     - tar
     - the_silver_searcher
     - unzip
