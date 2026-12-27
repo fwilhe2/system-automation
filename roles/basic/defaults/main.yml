@@ -12,6 +12,7 @@
 basic_packages:
   Debian:
     - curl
+    - fd-find
     - git
     - htop
     - httpie
@@ -38,6 +39,7 @@ basic_packages:
   Fedora:
     - bzip2
     - curl
+    - fd-find
     - git
     - htop
     - httpie
@@ -61,6 +63,7 @@ basic_packages:
   RedHat:
     - bzip2
     - curl
+    - fd-find
     - git
     - htop
     - jq
@@ -81,6 +84,7 @@ basic_packages:
   Suse:
     - bzip2
     - curl
+    - fd
     - git
     - gzip
     - htop
@@ -101,6 +105,7 @@ basic_packages:
   Archlinux:
     - bzip2
     - curl
+    - fd
     - git
     - gzip
     - htop

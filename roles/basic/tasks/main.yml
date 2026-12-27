@@ -32,6 +32,16 @@
       {{ basic_packages_wanted | intersect(basic_apt_packages.stdout_lines)
       if basic_debian_rolling else basic_packages_wanted }}
 
+# Debian renames the binary because another package already ships an fd
+- name: Make fd available under its usual name
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    dest: /usr/local/bin/fd
+    state: link
+  when:
+    - ansible_facts['os_family'] == 'Debian'
+    - not basic_debian_rolling or 'fd-find' in basic_apt_packages.stdout_lines
+
 - name: Set vim as default editor
   community.general.alternatives:
     name: editor
