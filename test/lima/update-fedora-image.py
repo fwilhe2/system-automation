@@ -4,10 +4,6 @@ import json
 import pathlib
 from urllib.request import urlopen
 
-# Update once a new Fedora release is out
-FEDORA_VERSION = '44'
-
-
 RELEASES_URL = 'https://gitlab.com/fedora/websites-apps/fedora-websites/fedora-websites-3.0/-/raw/develop/public/releases.json'
 # Next to this script, so it does not matter where it is run from
 OUTPUT_FILE = pathlib.Path(__file__).resolve().parent / 'fedora.yaml'
@@ -53,7 +49,11 @@ def fetch_releases(url):
     with urlopen(url) as response:
         return json.load(response)
 
-def find_release_info(versions, arch, version=FEDORA_VERSION):
+def latest_version(versions):
+    """The newest stable release; pre-releases are listed as e.g. '45 Beta'."""
+    return max((v['version'] for v in versions if v['version'].isdigit()), key=int)
+
+def find_release_info(versions, arch, version):
     """Filters the list for a specific architecture and returns the record."""
     matches = [
         v for v in versions
@@ -72,9 +72,11 @@ def find_release_info(versions, arch, version=FEDORA_VERSION):
 def main():
     releases = fetch_releases(RELEASES_URL)
 
+    version = latest_version(releases)
+
     # Get data for both architectures efficiently
-    x86_data = find_release_info(releases, 'x86_64')
-    arm_data = find_release_info(releases, 'aarch64')
+    x86_data = find_release_info(releases, 'x86_64', version)
+    arm_data = find_release_info(releases, 'aarch64', version)
 
     # Map data into the template
     manifest = TEMPLATE.format(

@@ -248,8 +248,9 @@ limactl delete -f fedora debian
 ----
 
 The vm definitions pin the image location and its digest, so they go stale when a new
-release is published. `test/lima/update-fedora-image.py` refreshes those fields in
-`test/lima/fedora.yaml`.
+release is published. `test/lima/update-fedora-image.py` moves
+`test/lima/fedora.yaml` to the latest stable release. The `Update Fedora Lima image`
+workflow runs it every Sunday and opens a pull request when there is a new one.
 
 The `CI with Lima VM` workflow runs the same thing on GitHub Actions, but only when
 triggered manually via `workflow_dispatch`.
