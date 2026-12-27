@@ -16,6 +16,7 @@ basic_packages:
     - htop
     - httpie
     - jq
+    - just
     - make
     - mc
     - nala
@@ -40,6 +41,7 @@ basic_packages:
     - htop
     - httpie
     - jq
+    - just
     - make
     - mc
     - python3-lxml
@@ -60,6 +62,7 @@ basic_packages:
     - git
     - htop
     - jq
+    - just
     - make
     - mc
     - python3-lxml
@@ -80,6 +83,7 @@ basic_packages:
     - htop
     - httpie
     - jq
+    - just
     - make
     - mc
     - python3-lxml
@@ -98,6 +102,7 @@ basic_packages:
     - htop
     - httpie
     - jq
+    - just
     - make
     - mc
     - ripgrep
