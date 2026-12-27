@@ -28,6 +28,7 @@ basic_packages:
     - restic
     - ripgrep
     - rsync
+    - shellcheck
     - silversearcher-ag
     - tealdeer
     - unzip
@@ -49,6 +50,7 @@ basic_packages:
     - restic
     - ripgrep
     - rsync
+    - ShellCheck
     - the_silver_searcher
     - tldr
     - unzip
@@ -70,6 +72,7 @@ basic_packages:
     - restic
     - ripgrep
     - rsync
+    - ShellCheck
     - tldr
     - unzip
     - vim
@@ -89,6 +92,7 @@ basic_packages:
     - python3-lxml
     - rdiff-backup
     - ripgrep
+    - ShellCheck
     - tar
     - unzip
     - vim
@@ -106,6 +110,7 @@ basic_packages:
     - make
     - mc
     - ripgrep
+    - shellcheck
     - tar
     - the_silver_searcher
     - unzip
