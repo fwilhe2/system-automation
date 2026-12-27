@@ -15,7 +15,8 @@ jobs:
   # so a local run is the same run this makes.
   container:
     name: ${{ matrix.distro }}${{ matrix.runner }}
-    runs-on: ubuntu-24.04${{ matrix.runner }}
+    # There is no ubuntu-latest-arm, so the arm version has to be bumped by hand
+    runs-on: ${{ matrix.runner == '-arm' && 'ubuntu-26.04-arm' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +46,7 @@ jobs:
   # Separate because the archlinux image is published for amd64 only, and
   # because it applies the common playbook rather than the full test suite.
   archlinux:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Test on archlinux
@@ -55,7 +56,7 @@ jobs:
         run: ./scripts/container-test.sh archlinux
 
   syntax-check:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
