@@ -594,9 +594,10 @@ def assert_grind_dev_setup():
         "Expected 'cargo-xwin --version' to run with exit code 0.")
 
     targets = subprocess.run([str(cargo_bin / "rustup"), "target", "list", "--installed"],
-                             capture_output=True, text=True).stdout.split()
-    for target in ("wasm32-unknown-unknown", "x86_64-pc-windows-msvc",
-                   "aarch64-pc-windows-msvc", "aarch64-apple-darwin"):
+                             capture_output=True, text=True, cwd=checkout).stdout.split()
+    for target in ("wasm32-unknown-unknown", "wasm32-wasip3", "x86_64-pc-windows-msvc",
+                   "aarch64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin",
+                   f"{platform.machine()}-unknown-linux-musl"):
         assert_true(target in targets, f"Expected Rust target {target}, have: {targets}")
 
     assert_equals(
@@ -604,9 +605,25 @@ def assert_grind_dev_setup():
         "Expected pkg-config to find gtk4 and libadwaita-1.")
     # Fedora builds no Wine for aarch64
     with_wine = platform.machine() == "x86_64" or platform.freedesktop_os_release()["ID"] != "fedora"
-    tools = ["clang", "lld-link", "Xvfb"] + (["wine"] if with_wine else [])
+    tools = ["clang", "lld-link", "llvm-rc", "Xvfb", "gtk4-broadwayd", "tmux", "virsh",
+             "qemu-img", "genisoimage", "7z", "mkfs.vfat", "mcopy", "wixl", "msiinfo",
+             "flatpak-builder", "musl-gcc", "rpmbuild", "reuse", "jing", "xmllint",
+             "pdftotext", "script", "appstreamcli", "desktop-file-validate", "wasmtime",
+             "actionlint"] + (["wine"] if with_wine else [])
     for tool in tools:
-        assert_not_none(shutil.which(tool), f"Expected '{tool}' on PATH.")
+        assert_not_none(shutil.which(tool, path=f"{os.environ['PATH']}:/usr/sbin:/sbin"), f"Expected '{tool}' on PATH.")
+    for tool in ("cargo-deb", "cargo-deny", "cargo-set-version", "cargo-fuzz",
+                 "cargo-generate-rpm", "cargo-llvm-cov", "cargo-mutants", "cargo-shear",
+                 "cargo-kani", "twiggy"):
+        assert_true(os.access(cargo_bin / tool, os.X_OK), f"Expected '{tool}' in {cargo_bin}.")
+    for tool in ("wasmtime", "actionlint"):
+        assert_equals(subprocess.run([tool, "--version"]).returncode, 0,
+                      f"Expected '{tool} --version' to run with exit code 0.")
+    # The check grind's tests make, over the schema they make it with
+    schema = checkout / "doc/OpenDocument-v1.4-schema.rng"
+    sample = next((checkout / "sheet/tests/data/functions").glob("*.fods"))
+    assert_equals(subprocess.run(["jing", "-i", str(schema), str(sample)]).returncode, 0,
+                  f"Expected jing to find '{sample}' valid.")
     print(f"grind_dev: wasm-bindgen {wanted}, cargo-xwin, {', '.join(tools)}")
 
 

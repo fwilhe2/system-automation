@@ -5,7 +5,9 @@
 - name: Install the grind build dependencies
   become: true
   ansible.builtin.package:
-    name: "{{ grind_dev_packages[ansible_facts['os_family']] }}"
+    name: >-
+      {{ grind_dev_packages[ansible_facts['os_family']]
+      + grind_dev_distribution_packages[ansible_facts['distribution']] | default([]) }}
     state: present
 
 - name: Install Wine
@@ -30,8 +32,27 @@
     dest: "{{ grind_dev_checkout }}"
     update: false
 
+# grind is built with the Rust its rust-toolchain.toml names, not with the rust
+# role's: every rustup command below runs in the checkout, where that one is
+# active.
+- name: Install grind's Rust toolchain
+  ansible.builtin.command:
+    cmd: "{{ grind_dev_cargo_bin }}/rustup toolchain install --no-self-update"
+    chdir: "{{ grind_dev_checkout }}"
+  register: grind_dev_toolchain
+  changed_when: "'using existing install' not in grind_dev_toolchain.stderr"
+
+- name: Add the Rust components of grind's scripts
+  ansible.builtin.command:
+    argv: "{{ [grind_dev_cargo_bin ~ '/rustup', 'component', 'add'] + grind_dev_rust_components }}"
+    chdir: "{{ grind_dev_checkout }}"
+  register: grind_dev_components
+  changed_when: "'up to date' not in grind_dev_components.stderr"
+
 - name: Get the installed Rust targets
-  ansible.builtin.command: "{{ grind_dev_cargo_bin }}/rustup target list --installed"
+  ansible.builtin.command:
+    cmd: "{{ grind_dev_cargo_bin }}/rustup target list --installed"
+    chdir: "{{ grind_dev_checkout }}"
   register: grind_dev_installed_targets
   changed_when: false
 
@@ -41,13 +62,12 @@
   when: grind_dev_missing_targets | length > 0
   ansible.builtin.command:
     argv: "{{ [grind_dev_cargo_bin ~ '/rustup', 'target', 'add'] + grind_dev_missing_targets }}"
+    chdir: "{{ grind_dev_checkout }}"
   changed_when: true
 
-# Links the Windows shell against Microsoft's CRT and SDK, which it downloads
-# on first use.
-- name: Install cargo-xwin
+- name: Install the cargo tools
   community.general.cargo:
-    name: cargo-xwin
+    name: "{{ grind_dev_cargo_tools }}"
     locked: true
     executable: "{{ grind_dev_cargo_bin }}/cargo"
 
@@ -68,3 +88,71 @@
       | first }}
     locked: true
     executable: "{{ grind_dev_cargo_bin }}/cargo"
+
+- name: Get the installed Wasmtime
+  ansible.builtin.command: /usr/local/bin/wasmtime --version
+  register: grind_dev_wasmtime
+  changed_when: false
+  failed_when: false
+
+- name: Install Wasmtime
+  when: ("wasmtime " ~ grind_dev_wasmtime_version) not in grind_dev_wasmtime.stdout | default('')
+  vars:
+    grind_dev_wasmtime_dir: "wasmtime-v{{ grind_dev_wasmtime_version }}-{{ ansible_facts['architecture'] }}-linux"
+  block:
+    - name: Download Wasmtime
+      ansible.builtin.get_url:
+        url: "https://github.com/bytecodealliance/wasmtime/releases/download/v{{ grind_dev_wasmtime_version }}/{{ grind_dev_wasmtime_dir }}.tar.xz"
+        dest: "/tmp/{{ grind_dev_wasmtime_dir }}.tar.xz"
+        checksum: "sha256:{{ grind_dev_wasmtime_sha256[ansible_facts['architecture']] }}"
+        mode: "0600"
+
+    - name: Extract Wasmtime
+      become: true
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ grind_dev_wasmtime_dir }}.tar.xz"
+        dest: /usr/local/bin
+        remote_src: true
+        include: ["{{ grind_dev_wasmtime_dir }}/wasmtime"]
+        extra_opts: [--strip-components=1]
+        owner: root
+        group: root
+        mode: "0755"
+
+- name: Install jing
+  when: ansible_facts['os_family'] == 'RedHat'
+  become: true
+  block:
+    - name: Download jing
+      ansible.builtin.get_url:
+        url: "https://github.com/relaxng/jing-trang/releases/download/V{{ grind_dev_jing_version }}/jing-{{ grind_dev_jing_version }}.zip"
+        dest: "/opt/jing-{{ grind_dev_jing_version }}.zip"
+        checksum: "sha256:{{ grind_dev_jing_sha256 }}"
+        mode: "0644"
+
+    - name: Extract jing
+      ansible.builtin.unarchive:
+        src: "/opt/jing-{{ grind_dev_jing_version }}.zip"
+        dest: /opt
+        remote_src: true
+        creates: "/opt/jing-{{ grind_dev_jing_version }}/bin/jing.jar"
+
+    - name: Put jing on PATH
+      ansible.builtin.copy:
+        dest: /usr/local/bin/jing
+        content: |
+          #!/bin/sh
+          exec java -jar /opt/jing-{{ grind_dev_jing_version }}/bin/jing.jar "$@"
+        mode: "0755"
+
+# Checks grind's workflows, as its CI does.
+- name: Install actionlint
+  ansible.builtin.import_role:
+    name: github_release
+  vars:
+    github_release_repository: rhysd/actionlint
+    github_release_binary: actionlint
+    github_release_asset: "actionlint_{{ github_release_number }}_linux_{{ grind_dev_actionlint_architectures[ansible_facts['architecture']] }}.tar.gz"
+    github_release_checksums: "actionlint_{{ github_release_number }}_checksums.txt"
+    github_release_include: [actionlint]
+    github_release_mode: "0755"
