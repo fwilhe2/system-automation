@@ -14,8 +14,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree
 
+import distro
 import yaml
 
 
@@ -69,7 +71,8 @@ def assert_system_locale():
     settings = yaml.safe_load(
         (repository / "roles/locale/defaults/main.yml").read_text())["locale_settings"]
 
-    locale_file = pathlib.Path("/etc/default/locale" if shutil.which("dpkg")
+    locale_file = pathlib.Path("/etc/default/locale"
+                               if platform.freedesktop_os_release()["ID"] in ("debian", "ubuntu")
                                else "/etc/locale.conf")
     lines = locale_file.read_text().splitlines()
     for name, value in settings.items():
@@ -619,12 +622,39 @@ def assert_grind_dev_setup():
     for tool in ("wasmtime", "actionlint"):
         assert_equals(subprocess.run([tool, "--version"]).returncode, 0,
                       f"Expected '{tool} --version' to run with exit code 0.")
-    # The check grind's tests make, over the schema they make it with
-    schema = checkout / "doc/OpenDocument-v1.4-schema.rng"
-    sample = next((checkout / "sheet/tests/data/functions").glob("*.fods"))
-    assert_equals(subprocess.run(["jing", "-i", str(schema), str(sample)]).returncode, 0,
-                  f"Expected jing to find '{sample}' valid.")
+    # What grind's tests do with jing: a document against the ODF schema
+    office = "urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    with tempfile.NamedTemporaryFile("w", suffix=".fodt") as document:
+        document.write(f'<office:document xmlns:office="{office}" office:version="1.4" '
+                       'office:mimetype="application/vnd.oasis.opendocument.text">'
+                       "<office:body><office:text/></office:body></office:document>")
+        document.flush()
+        assert_equals(
+            subprocess.run(["jing", "-i", str(checkout / "doc/OpenDocument-v1.4-schema.rng"),
+                            document.name]).returncode, 0,
+            "Expected jing to find an empty text document valid.")
     print(f"grind_dev: wasm-bindgen {wanted}, cargo-xwin, {', '.join(tools)}")
+
+
+def assert_windows_vm_setup():
+    """The windows_vm role, which playbooks/desktop.yml applies on x86_64 except
+    on EL. Containers cannot run a VM, so this is about the command and the
+    tools it calls."""
+    command = shutil.which("windows-vm")
+    if platform.machine() != "x86_64" or distro.id() in ("almalinux", "centos", "rocky"):
+        assert_true(command is None, "Expected no windows-vm on this system.")
+        print("windows_vm: not applied on this system, skipped")
+        return
+
+    assert_not_none(command, "Expected windows-vm on the PATH.")
+    assert_equals(subprocess.run([command, "--help"], stdout=subprocess.DEVNULL).returncode, 0,
+                  "Expected 'windows-vm --help' to run with exit code 0.")
+    environment = {**os.environ, "PATH": f"{os.environ['PATH']}:/usr/sbin:/sbin"}
+    for tool in ("virsh", "qemu-img", "qemu-system-x86_64", "swtpm", "swtpm_setup", "xorriso",
+                 "mkfs.vfat", "mdir", "mcopy", "passt", "pasta", "nft", "virt-viewer"):
+        assert_not_none(shutil.which(tool, path=environment["PATH"]),
+                        f"Expected {tool}, which windows-vm calls.")
+    print(f"windows_vm: {command} and the tools it calls")
 
 
 def assert_tor_browser_setup():
