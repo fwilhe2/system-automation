@@ -6,8 +6,11 @@ grind_repository: fwilhe2/grind
 
 # Which release assets make up the suite, by package format. The 'grind'
 # metapackage depends on the exact version of each application package, so
-# every one of them has to go into the same transaction.
+# every one of them has to go into the same transaction. A release also carries
+# some packages a second time, named without a version so that links to the
+# latest release keep working; the patterns ask for the version, since dnf
+# refuses to install the same package from two files.
 grind_assets:
-  Debian: '_amd64\.deb$'
-  RedHat: '\.(x86_64|noarch)\.rpm$'
-  Suse: '\.(x86_64|noarch)\.rpm$'
+  Debian: '_[0-9][^_]*_amd64\.deb$'
+  RedHat: '-[0-9][^-]*-[0-9]+\.(x86_64|noarch)\.rpm$'
+  Suse: '-[0-9][^-]*-[0-9]+\.(x86_64|noarch)\.rpm$'
