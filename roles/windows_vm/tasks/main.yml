@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+# Installs the windows-vm command and nothing more: it never downloads Windows
+# and never creates a VM. That is up to whoever runs the command.
+- name: Install what windows-vm needs
+  ansible.builtin.package:
+    name: "{{ windows_vm_packages[ansible_facts['os_family']] }}"
+    state: present
+
+- name: Install what goes into the VMs
+  ansible.builtin.copy:
+    src: guest/
+    dest: /usr/local/lib/windows-vm/guest/
+    owner: root
+    group: root
+    mode: "0644"
+    directory_mode: "0755"
+
+- name: Install windows-vm
+  ansible.builtin.copy:
+    src: windows-vm.py
+    dest: /usr/local/lib/windows-vm/windows-vm.py
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Put windows-vm on the PATH
+  ansible.builtin.file:
+    src: /usr/local/lib/windows-vm/windows-vm.py
+    dest: /usr/local/bin/windows-vm
+    state: link

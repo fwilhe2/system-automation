@@ -58,6 +58,18 @@
         ansible_facts['os_family'] == 'Debian'
         or ansible_facts['distribution'] == 'Fedora'
 
+    # The windows-vm command for throwaway Windows VMs; creates none by itself.
+    # Opt-in, see the role's defaults. Windows for x64 only, and EL's QEMU is
+    # built without SPICE.
+    - role: windows_vm
+      become: true
+      tags: [windows_vm]
+      when: >-
+        windows_vm_enabled | bool
+        and ansible_facts['architecture'] == 'x86_64'
+        and (ansible_facts['os_family'] != 'RedHat'
+        or ansible_facts['distribution'] == 'Fedora')
+
     # After the desktop role: installing LibreOffice and its German l10n drags
     # in dictionaries for locales this prunes away again
     - role: spellcheck

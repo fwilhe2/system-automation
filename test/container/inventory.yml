@@ -13,3 +13,5 @@ all:
       ansible_connection: local
       ansible_python_interpreter: /usr/bin/python3
       ansible_become_password: toor123
+      # Opt-in roles, which the tests cover as well
+      windows_vm_enabled: true

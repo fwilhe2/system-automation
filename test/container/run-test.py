@@ -109,6 +109,7 @@ def main():
     run_group(assertions.assert_tor_browser_setup, "Assert Tor Browser Setup")
     run_group(assertions.assert_grind_installed, "Assert grind Installed")
     run_group(assertions.assert_grind_dev_setup, "Assert grind Development Setup")
+    run_group(assertions.assert_windows_vm_setup, "Assert windows-vm Setup")
     run_group(assertions.assert_libreoffice_locale,
               "Assert LibreOffice Locale")
     run_group(assertions.assert_addon_ids_match_their_xpi,

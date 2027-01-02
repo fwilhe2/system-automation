@@ -168,9 +168,58 @@ failure rather than as the default.
 | `libreoffice` | LibreOffice settings
 | `grind` | grind
 | `grind_dev` | building and running grind from source: GTK, Wine, web (Debian, Ubuntu, Fedora)
+| `windows_vm` | the `windows-vm` command for throwaway Windows VMs (opt-in, x64, not on EL)
 | `spellcheck` | spellchecking dictionaries
 |===
 // tags-table-end
+
+=== Windows VMs
+
+The `windows_vm` role installs a command, `windows-vm`. It is off by default. To opt in, set
+this and apply the role:
+
+.playbooks/group_vars/all/local.yml
+----
+windows_vm_enabled: true
+----
+
+----
+ansible-playbook --ask-become-pass playbooks/desktop.yml --tags windows_vm
+----
+
+The role creates no VM and downloads no Windows. That takes an ISO of yours, Windows 10 or 11
+for x64, whose path is given to `install`:
+
+----
+windows-vm install ~/Downloads/Win11.iso  # once per Windows; nothing needs clicking
+windows-vm start                        # a clean Windows, gone when it is shut down
+windows-vm new work --net internet      # one that stays
+windows-vm start work                   # ... that one again
+windows-vm status                       # what there is, and the disk space it takes
+windows-vm delete work
+----
+
+The installed Windows has a local account, Firefox, and no games, OneDrive, Copilot, news or
+suggestions. Defender stays on, and so does Edge, which is only kept quiet. Updates are off:
+for a newer Windows, install a newer ISO next to the old base and delete that with
+`windows-vm delete-base`. No product key is given and activation is switched off. That is not
+a licence, and `install` asks whether you accept Microsoft's terms.
+
+The installed Windows is a base that is never changed. A VM only stores what differs from it,
+so it starts quickly and takes little space. `install` wants 40 GiB free, `start` 10.
+
+[cols="1,3"]
+|===
+| `--net offline` | no network, the default
+| `--net internet` | the internet, but neither the LAN nor the host
+| `--net lan` | the internet, the LAN and the host, including what listens on its localhost only
+| `--in FOLDER` | copied to the desktop; if there is a `logon.ps1` in it, that is run
+| `--out FOLDER` | gets what is on the VM's OUT drive once it is shut down
+| `--clipboard` | shares the clipboard: Windows can then read everything copied on the host
+|===
+
+A VM runs as your own user, without root. That keeps programs away from your files, but it is
+no place for malware: what breaks out of the VM has your account.
 
 === Kickstart (experimental)
 

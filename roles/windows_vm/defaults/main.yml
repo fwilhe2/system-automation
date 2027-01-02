@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: Florian Wilhelm
+# SPDX-License-Identifier: MIT
+
+---
+# Off unless playbooks/group_vars/all/local.yml says otherwise: not everybody
+# wants libvirt and QEMU for the sake of Windows.
+windows_vm_enabled: false
+
+# What files/windows-vm.py calls: libvirt and QEMU with SPICE and
+# QXL, Secure Boot firmware and a TPM for Windows 11, xorriso for the CDs that
+# go into a VM, dosfstools and mtools for the disk that comes out of it, passt
+# and nftables for --net internet, and virt-viewer to look at it.
+windows_vm_packages:
+  Debian:
+    - dosfstools
+    - libvirt-clients
+    - libvirt-daemon
+    - libvirt-daemon-driver-qemu
+    - mtools
+    - nftables
+    - ovmf
+    - passt
+    - qemu-system-modules-spice
+    - qemu-system-x86
+    - qemu-utils
+    - swtpm
+    - swtpm-tools
+    - virt-viewer
+    - xorriso
+  RedHat:
+    - dosfstools
+    - edk2-ovmf
+    - libvirt-client
+    - libvirt-daemon-driver-qemu
+    - mtools
+    - nftables
+    - passt
+    - qemu-img
+    - qemu-kvm
+    - swtpm
+    - swtpm-tools
+    - virt-viewer
+    - xorriso
+  Suse:
+    - dosfstools
+    - libvirt-client
+    - libvirt-daemon-qemu
+    - mtools
+    - nftables
+    - passt
+    - qemu-hw-display-qxl
+    - qemu-img
+    - qemu-ovmf-x86_64
+    - qemu-spice
+    - qemu-x86
+    - swtpm
+    - virt-viewer
+    - xorriso
+  Archlinux:
+    - dosfstools
+    - edk2-ovmf
+    - libisoburn
+    - libvirt
+    - mtools
+    - nftables
+    - passt
+    - qemu-desktop
+    - swtpm
+    - virt-viewer
